@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RobustDetect – evidence bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bench:#d9dfe4; --panel:#f5f7f8; --ink:#13202b; --muted:#566573; --line:#b9c4cc;
+  --authentic:#0e7a6b; --fake:#b3263e; --accent:#1d4e89; --warn:#a15c00;
+  --font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bench:#10171d; --panel:#18222b; --ink:#e7edf2; --muted:#93a4b3; --line:#2b3946;
+        --authentic:#35c2ad; --fake:#ff6b82; --accent:#7db4f0; --warn:#f0b050;}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bench);color:var(--ink);font:400 16px/1.5 var(--font)}
+header{padding:28px clamp(16px,4vw,48px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 12px;font-size:14px;color:var(--muted)}
+.chip.on{color:var(--authentic);border-color:var(--authentic)}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;padding:16px clamp(16px,4vw,48px) 56px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;font:500 15px var(--font);color:var(--muted);padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+.tab:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible,.drop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-weight:500;margin:14px 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 4px}
+textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bench);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px 12px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--ink)}
+.drop img{max-width:100%;max-height:180px;border-radius:6px;display:block;margin:0 auto 8px}
+.btn{margin-top:18px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 14px;font:700 16px var(--font);cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#08121c}}
+.btn:disabled{opacity:.55;cursor:progress}
+.err{color:var(--fake);margin-top:12px}
+.empty{color:var(--muted);padding:40px 8px;text-align:center}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.verdict .word{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.fake{color:var(--fake)} .authentic{color:var(--authentic)}
+.meter{position:relative;height:14px;border-radius:7px;margin:26px 0 30px;background:linear-gradient(90deg,var(--authentic),var(--line) 50%,var(--fake))}
+.mark{position:absolute;top:-6px;width:3px;height:26px;background:var(--ink);border-radius:2px}
+.mark span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:var(--ink)}
+.mark.after{background:var(--warn)} .mark.after span{top:-24px;color:var(--warn)}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:8px}
+figure{margin:0}
+figure img{width:100%;border-radius:6px;border:1px solid var(--line);display:block;image-rendering:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.stat{border-left:3px solid var(--line);padding:2px 12px}
+.stat b{font-size:22px;display:block}
+.stat small{color:var(--muted)}
+.tokens{line-height:2.2;font-size:17px;margin:14px 0}
+.tok{padding:2px 3px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:8px}
+h2{margin:0 0 4px;font-size:20px} h3{margin:22px 0 4px;font-size:16px}
+.note{color:var(--muted);font-size:14px;margin-top:16px;max-width:70ch}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>RobustDetect</h1>
+    <p class="sub">Check an image or a claim, then see whether the verdict survives an attack and whether the evidence behind it holds still.</p>
+  </div>
+  <div class="chips" id="chips" aria-live="polite"></div>
+</header>
+
+<main>
+  <section class="card" aria-label="Inputs">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-image" aria-selected="true" data-tab="image">Image</button>
+      <button class="tab" role="tab" id="t-text" aria-selected="false" data-tab="text">Text</button>
+      <button class="tab" role="tab" id="t-report" aria-selected="false" data-tab="report">Evaluation</button>
+    </div>
+
+    <div id="p-image">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image">
+        <div id="dropMsg">Drop an image here or press to choose one</div>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <label for="eps">Attack strength: <span id="epsv">4</span>/255</label>
+      <p class="hint">Largest change allowed to any pixel value. Above 8 the edit can become visible.</p>
+      <input type="range" id="eps" min="0" max="16" step="1" value="4">
+      <button class="btn" id="goImage" disabled>Analyse image</button>
+    </div>
+
+    <div id="p-text" hidden>
+      <label for="txt">Claim or article text</label>
+      <textarea id="txt" placeholder="Paste a headline, post or paragraph (10+ characters)"></textarea>
+      <label for="teps">Embedding attack strength: <span id="tepsv">0.5</span></label>
+      <input type="range" id="teps" min="0" max="2" step="0.1" value="0.5">
+      <label for="typo">Typo / look-alike noise: <span id="typov">10</span>% of words</label>
+      <input type="range" id="typo" min="0" max="40" step="5" value="10">
+      <button class="btn" id="goText">Analyse text</button>
+    </div>
+
+    <div id="p-report" hidden>
+      <p class="hint">Reads the files in <code>results/</code> written by the evaluation commands.</p>
+      <button class="btn" id="goReport">Load results</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <section class="card" id="out" aria-live="polite" aria-label="Findings">
+    <div class="empty">Findings appear here.</div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const pct = v => (v*100).toFixed(1) + "%";
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let currentFile = null;
+
+// ---- health chips
+fetch("/api/health").then(r => r.json()).then(h => {
+  const c = $("#chips"); c.replaceChildren();
+  [["Image model", h.image_model], ["Text model", h.text_model]].forEach(([n, ok]) => c.append(el("span", "chip" + (ok ? " on" : ""), n + (ok ? " ready" : " not trained"))));
+  c.append(el("span", "chip", h.device));
+}).catch(() => {});
+
+// ---- tabs
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  ["image","text","report"].forEach(k => $("#p-" + k).hidden = k !== t.dataset.tab);
+  $("#err").textContent = "";
+}));
+[["eps","epsv"],["teps","tepsv"],["typo","typov"]].forEach(([a,b]) => $("#"+a).addEventListener("input", e => $("#"+b).textContent = e.target.value));
+
+// ---- image picking
+const drop = $("#drop"), file = $("#file");
+function setFile(f){
+  if (!f) return;
+  currentFile = f;
+  const url = URL.createObjectURL(f);
+  drop.replaceChildren();
+  const im = el("img"); im.src = url; im.alt = "Selected image preview";
+  drop.append(im, el("div", "", f.name));
+  $("#goImage").disabled = false;
+}
+drop.addEventListener("click", () => file.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+file.addEventListener("change", () => setFile(file.files[0]));
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+
+// ---- helpers
+async function call(btn, fn){
+  $("#err").textContent = ""; const label = btn.textContent; btn.disabled = true; btn.textContent = "Working…";
+  try { await fn(); } catch (e) { $("#err").textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = label; if (btn.id === "goImage" && !currentFile) btn.disabled = true; }
+}
+async function json(res){ const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.detail || ("Request failed (" + res.status + ")")); return d; }
+
+function verdictBlock(r, fakeWord){
+  const box = el("div");
+  const v = el("div", "verdict");
+  const isFake = r.prob_fake >= 0.5;
+  v.append(el("div", "word " + (isFake ? "fake" : "authentic"), r.label));
+  v.append(el("div", "", pct(isFake ? r.prob_fake : 1 - r.prob_fake) + " confident"));
+  box.append(v);
+  return box;
+}
+function meter(before, after){
+  const m = el("div", "meter"); m.setAttribute("role","img");
+  m.setAttribute("aria-label", "Fake probability " + pct(before) + (after != null ? ", after attack " + pct(after) : ""));
+  const a = el("div", "mark"); a.style.left = "calc(" + before*100 + "% - 1px)"; a.append(el("span", "", "now " + pct(before))); m.append(a);
+  if (after != null){ const b = el("div", "mark after"); b.style.left = "calc(" + after*100 + "% - 1px)"; b.append(el("span", "", "attacked " + pct(after))); m.append(b); }
+  return m;
+}
+function stat(big, small){ const s = el("div", "stat"); s.append(el("b", "", big), el("small", "", small)); return s; }
+function stabilityWords(s){ return s >= 0.7 ? "Evidence barely moved" : s >= 0.4 ? "Evidence partly shifted" : "Evidence shifted a lot"; }
+
+// ---- image analysis
+$("#goImage").addEventListener("click", () => call($("#goImage"), async () => {
+  const fd = new FormData(); fd.append("file", currentFile); fd.append("eps", $("#eps").value);
+  const r = await json(await fetch("/api/analyze/image", { method: "POST", body: fd }));
+  const out = $("#out"); out.replaceChildren();
+  out.append(verdictBlock(r), meter(r.prob_fake, r.attack.prob_fake_after));
+  const tri = el("div", "tri");
+  [["original","Input"],["evidence","Where the model looked"],["attacked","After "+r.attack.name+" at "+r.attack.eps],["attacked_evidence","Where it looked after the attack"]].forEach(([k, cap]) => {
+    const f = el("figure"); const i = el("img"); i.src = r.images[k]; i.alt = cap; f.append(i, el("figcaption", "", cap)); tri.append(f);
+  });
+  out.append(tri);
+  const st = el("div", "stats");
+  st.append(stat(r.attack.survived ? "Held" : "Flipped", r.attack.survived ? "Verdict unchanged under attack" : "Attack changed the verdict to " + r.attack.label_after));
+  st.append(stat(r.explanation_stability.toFixed(2), stabilityWords(r.explanation_stability) + " (heatmap correlation, 1 is identical)"));
+  out.append(st);
+}));
+
+// ---- text analysis
+$("#goText").addEventListener("click", () => call($("#goText"), async () => {
+  const body = { text: $("#txt").value, eps: +$("#teps").value, typo_rate: +$("#typo").value / 100 };
+  const r = await json(await fetch("/api/analyze/text", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) }));
+  const out = $("#out"); out.replaceChildren();
+  out.append(verdictBlock(r), meter(r.prob_fake, r.attack.embedding_pgd.prob_fake_after));
+  out.append(el("h3", "", "Words behind the verdict"));
+  out.append(el("p", "hint", "Warm words pushed toward this verdict, cool words pushed against it."));
+  const t = el("div", "tokens");
+  r.tokens.forEach(k => {
+    const s = el("span", "tok", k.token.replace(/^##/, "")); const a = Math.min(Math.abs(k.score), 1) * 0.65;
+    s.style.background = k.score >= 0 ? "rgba(224,120,40," + a + ")" : "rgba(40,120,224," + a + ")";
+    s.title = k.score.toFixed(2); t.append(s, document.createTextNode(k.token.startsWith("##") ? "" : " "));
+  });
+  out.append(t);
+  const st = el("div", "stats");
+  const e = r.attack.embedding_pgd, ty = r.attack.typo;
+  st.append(stat(e.survived ? "Held" : "Flipped", "Embedding attack, strength " + e.eps + " → " + pct(e.prob_fake_after) + " fake"));
+  st.append(stat(ty.survived ? "Held" : "Flipped", "Typo noise on " + Math.round(ty.rate*100) + "% of words → " + pct(ty.prob_fake_after) + " fake"));
+  st.append(stat(r.explanation_stability.toFixed(2), stabilityWords(r.explanation_stability) + " under typo noise"));
+  st.append(stat(r.deletion_fidelity.top_tokens.toFixed(2) + " vs " + r.deletion_fidelity.random_tokens.toFixed(2), "Confidence drop when removing the highlighted words vs random words"));
+  out.append(st);
+  out.append(el("p", "note", "Noisy text sample: " + ty.text));
+}));
+
+// ---- evaluation report
+function curveTable(title, curve, xlabel){
+  const wrap = el("div"); wrap.append(el("h3", "", title));
+  const tbl = el("table"); const xs = Object.keys(Object.values(curve)[0] || {});
+  const head = el("tr"); head.append(el("th", "", "Attack"), ...xs.map(x => el("th", "", xlabel + " " + x))); tbl.append(head);
+  Object.entries(curve).forEach(([name, series]) => {
+    const row = el("tr"); row.append(el("td", "", name));
+    xs.forEach(x => { const c = el("td", "", pct(series[x])); const b = el("span", "bar"); b.style.width = Math.round(series[x]*60) + "px"; c.append(b); row.append(c); });
+    tbl.append(row);
+  });
+  wrap.append(tbl); return wrap;
+}
+$("#goReport").addEventListener("click", () => call($("#goReport"), async () => {
+  const rep = await json(await fetch("/api/report")); const out = $("#out"); out.replaceChildren();
+  const keys = Object.keys(rep);
+  if (!keys.length){ out.append(el("div", "empty", "No results yet. Run the evaluation commands in the README, then load again.")); return; }
+  keys.forEach(k => {
+    const d = rep[k]; out.append(el("h2", "", k.replace(/_/g, " ")));
+    if (d.robustness){
+      if (d.clean) out.append(el("p", "hint", "Clean accuracy " + pct(d.clean.acc) + ", F1 " + d.clean.f1.toFixed(3) + ", AUC " + (d.clean.auc ?? NaN).toFixed(3)));
+      Object.entries(d.robustness).forEach(([n, v]) => {
+        if (typeof Object.values(v)[0] === "object") out.append(curveTable(n, v, "ε"));
+      });
+      if (d.robustness.fgsm) out.append(curveTable("L∞ attacks on pixels", d.robustness, "ε/255"));
+      else if (d.robustness.embedding_pgd){
+        out.append(curveTable("Embedding attacks", {FGSM: d.robustness.embedding_fgsm, PGD: d.robustness.embedding_pgd}, "ε"));
+        out.append(curveTable("Typo noise (rate of words)", {Typos: d.robustness.typo}, "rate"));
+      }
+      if (d.explanation_stability_pgd4 != null) out.append(el("p", "hint", "Mean heatmap correlation under PGD at 4/255: " + d.explanation_stability_pgd4.toFixed(3)));
+    } else if (d.matrix){
+      const tests = Object.keys(Object.values(d.matrix)[0]); const tbl = el("table"); const h = el("tr");
+      h.append(el("th", "", "Trained on ↓ / tested on →"), ...tests.map(t => el("th", "", t)), el("th", "", "Gap")); tbl.append(h);
+      Object.entries(d.matrix).forEach(([tr, row]) => { const r = el("tr"); r.append(el("td", "", tr));
+        tests.forEach(te => r.append(el("td", "", pct(row[te].acc)))); r.append(el("td", "", d.generalisation_gap[tr] != null ? (d.generalisation_gap[tr]*100).toFixed(1) + " pts" : "–")); tbl.append(r); });
+      out.append(tbl); out.append(el("p", "note", "Gap is in-domain accuracy minus the average accuracy on the other datasets. Smaller means better transfer."));
+    }
+  });
+}));
+</script>
+</body>
+</html>
